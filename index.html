@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOTOSCOPE</title>
+<meta name="description" content="An honest odds and number-picker for the Lebanese Loto, built on an audit of 2,464 draws since 2002. Every ticket has the same odds; Advised mode just spreads your numbers across the full range.">
+<meta name="theme-color" content="#F4EEE1">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LOTOSCOPE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Newsreader:ital,wght@0,400;0,500;1,500&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="bg" id="bg" aria-hidden="true"></div>
+
+<main>
+  <section class="hero">
+    <div class="hero-head">
+      <div class="brand">
+        <span class="ball brandball b-ox">42</span>
+        <span class="anton wordmark">LOTOSCOPE</span>
+      </div>
+      <p class="eyebrow mono">Lebanese Loto · odds and number-picker</p>
+      <h1 class="anton hero-h">Pick numbers with the odds in mind.</h1>
+      <p class="hero-sub">We looked at 2,464 Lebanese Loto draws going back to 2002, and found nothing in the past results that reliably predicts the next draw. Every ticket has the same odds.</p>
+    </div>
+
+    <div class="row-balls big-row" id="balls"></div>
+
+    <button class="generate" id="generate">
+      <span>Generate</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="under">
+      <div class="modes" id="modes">
+        <button class="mode active" data-mode="advised" type="button">Advised</button>
+        <button class="mode" data-mode="quick" type="button">Quick pick</button>
+      </div>
+      <button class="mini" id="copy" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a1 1 0 011-1h10" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Copy</span>
+      </button>
+    </div>
+
+    <p class="odds mono" id="odds">odds of any six numbers · 1 in 5,245,786, whatever you pick</p>
+  </section>
+
+  <section class="how">
+    <div class="wrap">
+      <p class="eyebrow mono center">How it works</p>
+      <h2 class="anton how-h">A few things worth knowing.</h2>
+      <p class="how-lead">Across those draws, no number, pair, or pattern gave a player a detectable edge. Single-number frequencies showed only a borderline signal that does not hold up once all the tests are counted. <em>Advised</em> mode spreads your picks across the whole range and avoids adjacent numbers. <em>Quick pick</em> just chooses six numbers at random.</p>
+      <div class="features four">
+        <article class="feat">
+          <span class="ball sm b-ox">01</span>
+          <h3 class="anton feat-t">The odds stay the same</h3>
+          <p class="feat-p">Every combination has a 1 in 5,245,786 chance at the jackpot. Any tool that claims better odds is misleading you.</p>
+        </article>
+        <article class="feat">
+          <span class="ball sm b-teal">02</span>
+          <h3 class="anton feat-t">Include some high numbers</h3>
+          <p class="feat-p">Across lotteries in general, players tend to pick birthday numbers, 1 to 31, more often. We did not study ticket sales in Lebanon, so this is only a general pattern. If it holds here, a few numbers from 32 to 42 could mean sharing a win with fewer people. It does not change your odds.</p>
+        </article>
+        <article class="feat">
+          <span class="ball sm b-gold">03</span>
+          <h3 class="anton feat-t">Avoid obvious patterns</h3>
+          <p class="feat-p">Skip runs like 1-2-3-4-5-6, tight clusters, and straight lines on the slip. Lots of people pick those exact shapes.</p>
+        </article>
+        <article class="feat">
+          <span class="ball sm b-red">04</span>
+          <h3 class="anton feat-t">Play responsibly</h3>
+          <p class="feat-p">Set a fixed budget and treat the Loto as entertainment, never as an investment or a plan.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap foot-bar">
+      <div class="brand">
+        <span class="ball sm b-gold">42</span>
+        <span class="anton foot-mark">LOTOSCOPE</span>
+      </div>
+      <p class="mono foot-text">LOTOSCOPE · based on 2,464 draws (2002–2026) · play responsibly · 18+</p>
+    </div>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
