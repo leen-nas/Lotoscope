@@ -1,0 +1,28 @@
+{
+  "N": 2464,
+  "examples": 99288,
+  "test_draws": 493,
+  "base_rate": 0.1429,
+  "baseline_logloss": 0.4101,
+  "logreg_auc": 0.4971,
+  "logreg_logloss": 0.4102,
+  "gbt_auc": 0.4994,
+  "gbt_logloss": 0.4102,
+  "match_gbt": 0.8621,
+  "match_frequency": 0.9047,
+  "match_random": 0.8499,
+  "match_expected_random": 0.8571,
+  "match_random_ci95": [
+    0.7809,
+    0.9189
+  ],
+  "match_frequency_ci95": [
+    0.8357,
+    0.9757
+  ],
+  "match_freq_minus_random": 0.0548,
+  "match_freq_minus_random_ci95": [
+    -0.0426,
+    0.1562
+  ]
+}

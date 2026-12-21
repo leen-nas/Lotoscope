@@ -1,0 +1,126 @@
+{
+  "dataset": {
+    "N": 2464,
+    "numbers": 42,
+    "pick": 6,
+    "mc_sims": 20000,
+    "seed": 42
+  },
+  "uniformity": {
+    "expected_per_number": 352.0,
+    "chi2": 50.12,
+    "df": 41,
+    "chi2_asymptotic_p_with_replacement": 0.1555,
+    "chi2_montecarlo_p_without_replacement": 0.0479,
+    "chi2_null_mean": 36.0,
+    "most_drawn": [
+      [
+        20,
+        397
+      ],
+      [
+        14,
+        396
+      ],
+      [
+        4,
+        385
+      ]
+    ],
+    "least_drawn": [
+      [
+        26,
+        310
+      ],
+      [
+        5,
+        325
+      ],
+      [
+        31,
+        325
+      ]
+    ]
+  },
+  "pairs": {
+    "expected": 42.93,
+    "sd": 6.495,
+    "hottest_count": 66,
+    "hottest_z_descriptive": 3.55,
+    "top_pairs": [
+      [
+        20,
+        41,
+        66,
+        3.55
+      ],
+      [
+        3,
+        19,
+        64,
+        3.24
+      ],
+      [
+        4,
+        22,
+        63,
+        3.09
+      ],
+      [
+        25,
+        32,
+        63,
+        3.09
+      ],
+      [
+        4,
+        12,
+        62,
+        2.94
+      ],
+      [
+        11,
+        28,
+        62,
+        2.94
+      ],
+      [
+        28,
+        35,
+        62,
+        2.94
+      ],
+      [
+        12,
+        17,
+        61,
+        2.78
+      ]
+    ],
+    "null_mean": 65.1,
+    "null_p95": 70.0,
+    "familywise_p": 0.3892
+  },
+  "triplets": {
+    "expected": 4.29,
+    "hottest_count": 14,
+    "null_mean": 14.4,
+    "null_p95": 16.0,
+    "familywise_p": 0.8252
+  },
+  "stability_corr_firsthalf_secondhalf": 0.0498,
+  "single_number_stability": {
+    "count_corr_firsthalf_secondhalf": 0.196,
+    "corr_p_value": 0.2136,
+    "top6_overlap": 2,
+    "bottom6_overlap": 0
+  },
+  "power": {
+    "sd_count": 17.37,
+    "z_crit_bonferroni_42": 3.24,
+    "z_power_80": 0.84,
+    "min_detectable_count": 70.9,
+    "min_detectable_prob_points": 0.0288,
+    "min_detectable_relative_pct": 20.1
+  }
+}

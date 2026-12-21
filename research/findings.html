@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOTOSCOPE Findings</title>
+<style>
+  :root{--ink:#1b1b1b;--muted:#5a5a5a;--line:#e3ddd0;--paper:#faf7f0;--accent:#7a1620;--ok:#1d6b4f;--warn:#9a6a00}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+  .wrap{max-width:860px;margin:0 auto;padding:40px 22px 70px}
+  header{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:26px}
+  h1{font-size:30px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:15px}
+  h2{font-size:21px;margin:34px 0 8px;border-left:4px solid var(--accent);padding-left:10px}
+  p{margin:8px 0}
+  .bottom{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);padding:16px 18px;margin:8px 0 10px;border-radius:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+  .card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+  .card .k{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+  .card .v{font-size:22px;font-weight:bold;margin-top:3px}
+  .tag{display:inline-block;font-size:12px;font-weight:bold;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  .tag.ns{background:#e7f1ec;color:var(--ok)}
+  .tag.border{background:#fbf1d9;color:var(--warn)}
+  figure{margin:16px 0;text-align:center}
+  img{max-width:100%;border:1px solid var(--line);background:#fff;border-radius:4px}
+  figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  th{background:#f0e9db}
+  code{background:#efe9db;padding:1px 5px;border-radius:3px;font-size:13px}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>LOTOSCOPE — Research Findings</h1>
+  <div class="sub">A randomness audit of the Lebanese Loto (6 of 42) over 2,464 real draws, 12 Sep 2002 to 14 Dec 2026. Draw results published by the official operator, La Libanaise des Jeux (lldj.com). This page reports scientific findings only; it is not a betting tool and makes no number recommendations.</div>
+</header>
+
+<div class="bottom">
+  <strong>Bottom line.</strong> From a player's standpoint the Lebanese Loto is indistinguishable from fair: no pair, triple, time-based pattern, or machine-learning model gives a usable edge. From an auditor's standpoint we cannot certify exact uniformity: once the without-replacement sampling design is handled correctly, the marginal number frequencies show a <em>borderline</em> departure from uniformity (p = 0.048) that standard tests miss. This single, non-robust result is not proof of bias and should be re-checked as more draws accrue.
+</div>
+
+<div class="grid">
+  <div class="card"><div class="k">Draws analysed</div><div class="v">2,464</div></div>
+  <div class="card"><div class="k">Uniformity (design-correct)</div><div class="v">p = 0.048 <span class="tag border">borderline</span></div></div>
+  <div class="card"><div class="k">Hottest pair</div><div class="v">p = 0.39 <span class="tag ns">not sig.</span></div></div>
+  <div class="card"><div class="k">Hottest triple</div><div class="v">p = 0.83 <span class="tag ns">not sig.</span></div></div>
+  <div class="card"><div class="k">ML prediction (AUC)</div><div class="v">0.50 <span class="tag ns">chance</span></div></div>
+  <div class="card"><div class="k">Pattern persistence</div><div class="v">r = 0.05 <span class="tag ns">none</span></div></div>
+</div>
+
+<h2>1. Number frequencies: a borderline anomaly</h2>
+<p>Each number is expected 352 times. The most-drawn are 20 (397), 14 (396) and 4 (385); the least are 26 (310), 5 (325) and 31 (325). The Pearson statistic is &chi;&sup2; = 50.1. A standard asymptotic &chi;&sup2; test gives p = 0.16 and calls this uniform, but that test assumes sampling <em>with</em> replacement. The Loto draws six numbers <em>without</em> replacement, which makes the correct null distribution smaller (mean 36.0, not 41). Against the correct null the observed 50.1 sits at the 95th percentile, giving p = 0.048. The marginal frequencies are therefore borderline non-uniform, a signal the standard test misses.</p>
+<figure><img src="fig/fig1_frequency.png" alt="number frequency"><figcaption>Fig. 1 — How often each number was drawn. Dashed line is the expected count.</figcaption></figure>
+<figure><img src="fig/fig5_chi2.png" alt="chi-square null"><figcaption>Fig. 2 — Correct null distribution of the &chi;&sup2; statistic (without replacement). Observed 50.1 lands at the 95th percentile (p = 0.048); the asymptotic test would wrongly report p = 0.16.</figcaption></figure>
+
+<h2>2. Pairs: not significant</h2>
+<p>The hottest pair is 20 and 41, together 66 times against an expected 43. Across all 861 pairs the largest count under fair simulation averages 65 (95th percentile 70), so the observed 66 gives a family-wise p = 0.39. Ordinary.</p>
+<table><tr><th>Pair</th><th>Together</th><th>Expected</th><th>z</th></tr>
+<tr><td>20 &amp; 41</td><td>66</td><td>42.9</td><td>3.55</td></tr>
+<tr><td>3 &amp; 19</td><td>64</td><td>42.9</td><td>3.24</td></tr>
+<tr><td>4 &amp; 22</td><td>63</td><td>42.9</td><td>3.09</td></tr>
+<tr><td>25 &amp; 32</td><td>63</td><td>42.9</td><td>3.09</td></tr></table>
+<figure><img src="fig/fig2_montecarlo.png" alt="pair null"><figcaption>Fig. 3 — Largest pair count under fair simulations. Observed 66 is below the 95th percentile (70).</figcaption></figure>
+
+<h2>3. Triples: not significant</h2>
+<p>Extending to all 11,480 triples, the two most frequent triples, {8, 25, 32} and {4, 16, 39}, each appear 14 times against an expected 4.3. Under fair simulation the largest triple count averages 14.4 (95th percentile 16), so the observed 14 gives a family-wise p = 0.83. No three-way structure.</p>
+
+<h2>4. Patterns do not persist</h2>
+<p>Splitting the record in half and comparing all 861 pair counts between the two halves gives a correlation of r = 0.05, essentially zero. The pairs that run hot in the first half are not the ones that run hot in the second, exactly as independence predicts.</p>
+<figure><img src="fig/fig3_stability.png" alt="stability"><figcaption>Fig. 4 — First-half vs second-half pair counts. No persistence.</figcaption></figure>
+
+<h2>5. Machine learning finds no edge</h2>
+<p>Predicting each draw's numbers from past frequency, recency, gap, and co-occurrence features, with a strict time-ordered split, logistic regression and gradient-boosted trees both score AUC 0.50 (chance) and match the base-rate log loss. A top-six pick captures 0.86 winning numbers per ticket, the same as random (0.857).</p>
+<figure><img src="fig/fig4_ml.png" alt="ml"><figcaption>Fig. 5 — Winning numbers captured per ticket. The model matches random play.</figcaption></figure>
+
+<h2>6. What we can and cannot rule out</h2>
+<p>With 2,464 draws, a per-number test at family-wise 5% (Bonferroni over 42 numbers) and 80% power detects a shift in a number's draw probability of about 2.9 percentage points, roughly a fifth of its expected rate. Biases smaller than that could go undetected, so these results <em>bound</em> any bias rather than prove it is zero.</p>
+
+<h2>7. Limitations and open questions</h2>
+<ul>
+<li>The borderline uniformity result (p = 0.048) sits on the 0.05 line and is not significant after accounting for the several tests run; it needs confirmation on future draws.</li>
+<li>Data traces to the official operator, La Libanaise des Jeux (lldj.com), via an open-source scraper that logs its date corrections and duplicate removals. Residual single-draw scraping errors still cannot be entirely excluded.</li>
+<li>The bonus ball is excluded.</li>
+</ul>
+
+<footer>
+Reproducible: three deterministic Python scripts (<code>run.py</code>, <code>run_ml.py</code>, <code>make_figs.py</code>) on the released CSV; Monte Carlo uses a fixed seed and 20,000 simulations for the reported p-values. See <code>README.md</code>.
+</footer>
+</div>
+</body>
+</html>
