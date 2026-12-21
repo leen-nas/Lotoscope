@@ -1,0 +1,231 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,top=0.75in,bottom=0.85in,left=0.68in,right=0.68in,columnsep=0.28in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx,booktabs,multirow,cite,amsmath,amssymb,caption,array}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\captionsetup[figure]{name=Fig.}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{0pt}
+\newcommand{\yes}{\checkmark}
+\newcommand{\no}{\textendash}
+\pagestyle{empty}
+\graphicspath{{../fig/}{./}}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries Is the Lebanese Loto Fair?\\[2pt]
+A Co-occurrence and Machine-Learning Audit of 2{,}464 Draws (2002--2026)}\\[10pt]
+{\large Leen Nassar \quad\textbullet\quad Ali Daouk}\\[3pt]
+{\itshape Department of Computer Science and Mathematics, Lebanese American University}\\[2pt]
+{Supervisor: Dr.\ Faisal Abu-Khzam}\\[16pt]
+\end{center}
+}]
+
+\thispagestyle{empty}
+
+\noindent\textbf{Abstract}---\textit{Many Lebanese Loto players believe some numbers are ``hot'' or that past draws hint at the next one. We test this on the full public record, 2{,}464 draws from 2002 to 2026, for a game that draws six numbers from forty-two. Every significance value comes from simulating fair draws under the real design, six of forty-two without replacement, rather than an asymptotic formula that assumes replacement. We find no pattern a player could use: the hottest pair is not significant across all 861 pairs (family-wise $p = 0.39$), the hottest triple is not significant across all 11{,}480 triples ($p = 0.83$), pair counts do not persist between the two halves of the record ($r = 0.05$), and gradient-boosted trees match chance at predicting a draw (AUC $0.50$). The single-number frequencies are the one borderline case: tested correctly they reach $p = 0.048$, where the standard $\chi^2$ test ($p = 0.16$) would miss them. We therefore do not claim perfect fairness; the frequency signal is weak, does not survive correction for multiple tests, and needs more data. A companion tool, LOTOSCOPE, reports the real odds and gives straightforward guidance rather than predictions. Code and data are released for replication.}\\[5pt]
+
+\noindent\textbf{Index Terms}---lottery fairness, co-occurrence analysis, multiple comparisons, Monte Carlo testing, sampling without replacement, gradient boosting.
+\vspace{6pt}
+
+\section{Introduction}
+The Lebanese Loto has been drawn since September 2002, weekly at first and twice a week since February 2003. Each draw picks six different numbers from $1$ to $42$, and a ticket only takes the jackpot if all six match, so any single ticket has a $1/\binom{42}{6} = 1/5{,}245{,}786$ chance. Even with odds like that, plenty of players are convinced some numbers are luckier than others, or that numbers which came up together before are due to come up together again.
+
+This belief can be tested, and most attempts go wrong in two ways. The first is reporting the single most extreme number or pair while forgetting that hundreds or thousands of them were checked. The second is quieter: the usual goodness-of-fit test treats the six numbers as if each were drawn on its own, when really they come out without replacement. That changes the distribution you should be comparing against, and as we show it can hide a real deviation. The online ``AI predicts the lottery'' models add a third problem, training and testing on the same stretch of draws. We deal with all three: significance from simulating the real draw, a family-wise correction for pairs and triples, and a machine-learning test that never looks into the future.
+
+\textbf{Contributions.} (i) We compiled and examined the full public record of 2{,}464 Lebanese Loto draws (2002--2026). (ii) We test the number frequencies with a Monte Carlo $\chi^2$ built for this draw, and test the hottest pair and hottest triple against the simulated distribution of the maximum, so all 861 pairs and 11{,}480 triples are accounted for. (iii) We run a machine-learning test with no leakage and proper baselines. (iv) We work out how big a bias our data could and could not catch, document where the data comes from, and release the code, the data, and LOTOSCOPE, a tool that turns the finding into practical advice instead of a prediction. The point is a careful check: we keep the borderline result instead of rounding it away, and we do not claim the Loto is perfectly fair.
+
+\section{Background and Related Work}
+If the machine is fair, every number is equally likely on each draw, and over many draws the counts follow a known pattern. The hard part is telling ordinary random variation apart from a real bias. The standard tools are uniformity tests like Pearson's $\chi^2$, together with corrections for checking many things at once: the Bonferroni bound, Holm's step-down procedure~\cite{holm}, and false-discovery-rate control~\cite{bh}. We skip the asymptotic $\chi^2$ reference, since it assumes drawing with replacement, and build every null distribution by simulation~\cite{mc} under the real without-replacement draw.
+
+Believing in hot numbers is a well-known mistake in its own right, the gambler's fallacy and the ``belief in the law of small numbers''~\cite{tk}. On the modelling side, using machine learning to call the lottery is everywhere online and almost always broken, usually by leakage. We stick to normal practice: gradient-boosted trees~\cite{friedman} in scikit-learn~\cite{sklearn}, a strict time-ordered split, and proper baselines. Table~\ref{tab:compare} lines our approach up against the usual kinds of prior work.
+
+\begin{table*}[t]
+\centering
+\caption{Where this work sits relative to prior categories of lottery analysis.}
+\label{tab:compare}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Approach & \shortstack{Frequency\\analysis} & \shortstack{Design-correct\\significance} & \shortstack{Multiple-comparison\\control (pairs/triples)} & \shortstack{ML with time-ordered\\validation} & \shortstack{Honest\\baseline} \\
+\midrule
+Informal ``hot-number'' guides            & \yes & \no  & \no  & \no  & \no  \\
+Classical uniformity tests ($\chi^2$)     & \yes & \no  & \no  & \no  & \no  \\
+Popular online ML predictors              & \no  & \no  & \no  & \no  & \no  \\
+\textbf{This work}                        & \yes & \yes & \yes & \yes & \yes \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Dataset and Provenance}
+The data is the public record of Lebanese Loto draws. Each row has a draw number, a date, the weekday, the six main numbers, and a bonus ball, which we drop because it works differently in the game. We keep only draws with six different numbers in $[1,42]$. That leaves $N = 2{,}464$ draws, from 12 September 2002 to 14 December 2026, with no empty fields and no duplicate rows. The draw numbers run from $1$ to $2{,}475$, so $11$ numbers in that range do not appear in the record.
+
+\textbf{Provenance.} The results come from the official operator, La Libanaise des Jeux (\texttt{lldj.com})~\cite{lldj}. We pull them through an open-source, MIT-licensed scraper~\cite{scraper} that reads the operator's results pages and updates itself. That project keeps its cleaning on the record: one table of date fixes for day/month swaps and typos on the source pages, and one of duplicate rows it removed. The dataset therefore comes from the official operator, deduplicated and date-corrected, with a trail you can check. A stray single-draw scraping error is still possible, and a systematic one cannot be completely ruled out either. Table~\ref{tab:data} sums it up.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the cleaned dataset.}
+\label{tab:data}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Property & Value \\
+\midrule
+Game format & 6 numbers from $1$--$42$ \\
+Valid draws & 2{,}464 \\
+Date range & 12 Sep 2002 -- 14 Dec 2026 \\
+Numbers per draw & 6 (bonus ball excluded) \\
+Missing / duplicate rows & 0 / 0 \\
+Jackpot odds per ticket & $1$ in $5{,}245{,}786$ \\
+Pairs / triples tracked & 861 / 11{,}480 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methodology}
+Every significance level for the uniformity, pair, and triple tests is a Monte Carlo estimate from $20{,}000$ fair lotteries, each simulated the way the real draw works (six of forty-two without replacement, draws independent of each other) with a fixed seed. For a statistic $T$, the $p$ we report is the share of simulated fair lotteries where $T$ comes out at least as extreme as what we saw.
+
+\subsection{Uniformity of number frequencies}
+For each number $n$ we count how many draws it appears in; the expected count is $N\cdot 6/42 = 352.0$. We then form the Pearson statistic $\chi^2 = \sum_n (C_n - E)^2/E$. The catch is that the textbook $\chi^2_{41}$ reference assumes the numbers are drawn with replacement. They are not, and drawing without replacement makes the six per-draw indicators slightly negatively correlated, which shrinks the variance of each count and lowers what the statistic should be. So we compare the observed $\chi^2$ against its simulated null for the real draw, not against $\chi^2_{41}$.
+
+\subsection{Pair and triple co-occurrence}
+For every pair we count the draws where both numbers appear (expected $42.9$, SD $6.50$), and for every triple the draws where all three appear (expected $N\binom{39}{3}/\binom{42}{6} = 4.29$). Picking out the single hottest pair or triple is a multiple-comparisons trap, since it is the biggest of $861$ pairs or $11{,}480$ triples. For each, we simulate fair lotteries, record the \emph{largest} count over all pairs (or triples), and take the family-wise $p$ as the share of simulations whose maximum reaches what we observed.
+
+\subsection{Temporal stability}
+A persistent bias should remain observable over time. We cut the record in half, recount all $861$ pairs within each half, and correlate the two. A correlation near zero means the pairs that ran hot early are not the ones that run hot later.
+
+\subsection{Machine-learning formulation}
+For each draw $t$ and number $n$, we predict whether $n$ turns up in draw $t$ using only what was known before $t$: how often $n$ has come up overall, its rate over the last $20$ and last $50$ draws, how long since it last appeared, whether it was in the previous draw, and a co-occurrence score with the previous draw's numbers. The first $100$ draws are held back to warm up the rolling features, which leaves $(2{,}464-100)\times 42 = 99{,}288$ examples. The record is split in time order at the $60\%$ and $80\%$ marks: models train on draws before the $60\%$ mark and are tested on the last $20\%$ ($493$ draws); the draws in between are not used. We train logistic regression and gradient-boosted trees against a random baseline and a most-frequent baseline, and score them on AUC, log loss, and winning numbers caught per ticket (random gets $6\cdot 6/42 = 0.857$).
+
+\subsection{Detectable-bias (power) bound}
+Take one number. Its count is a sum of $N$ independent Bernoulli$(p_0)$ trials with $p_0 = 6/42$, so the standard deviation is $\sigma = \sqrt{N p_0(1-p_0)} = 17.4$. A per-number test at family-wise $0.05$ across the $42$ numbers (Bonferroni, two-sided, $z^\ast = 3.24$) with $80\%$ power ($z_\beta = 0.84$) would catch a count off by at least $(z^\ast + z_\beta)\,\sigma = 70.9$, which is a shift of $70.9/N = 0.029$ in a number's draw probability, roughly $20\%$ of its expected rate. Anything smaller can slip past, so our results put a ceiling on any bias rather than ruling it out.
+
+\section{Results}
+\subsection{Number frequencies: a borderline anomaly}
+The numbers drawn most are $20$ ($397$), $14$ ($396$) and $4$ ($385$); the fewest are $26$ ($310$), $5$ ($325$) and $31$ ($325$) (Fig.~\ref{fig:freq}). The Pearson statistic is $\chi^2 = 50.1$. Read against the textbook $\chi^2_{41}$, that gives $p = 0.16$, apparently nothing unusual. But that reference is the wrong one here: the simulated null sits at a mean of $36.0$, not $41$, which is just what the negative within-draw correlation predicts. Against the correct null (Fig.~\ref{fig:chi2}), $50.1$ lands on the $95$th percentile, so $p = 0.048$. The frequencies are borderline non-uniform, and the standard test fails to detect it. We take this carefully (Section~VI), not as proof of a rigged draw.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{fig1_frequency.png}
+\caption{Number frequencies over 2{,}464 draws. The dashed line marks the expected count under a fair lottery.}
+\label{fig:freq}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{fig5_chi2.png}
+\caption{Null distribution of the $\chi^2$ uniformity statistic under fair lotteries simulated without replacement. Its mean is $36.0$, not $41$. The observed $50.1$ sits at the 95th percentile ($p = 0.048$); the asymptotic $\chi^2_{41}$ test would wrongly place it at $p = 0.16$.}
+\label{fig:chi2}
+\end{figure*}
+
+\subsection{The hottest pair is not significant}
+The strongest pair is $20$ and $41$, together $66$ times against an expected $42.9$ ($z = 3.55$). Table~\ref{tab:pairs} has the top eight. But once we account for all $861$ pairs (Fig.~\ref{fig:mc}), the simulated maximum averages $65.1$ with a $95$th percentile of $70$, so the observed $66$ comes out at family-wise $p = 0.39$. So the hottest pair is not statistically significant.
+
+\begin{table}[t]
+\centering
+\caption{The eight most frequent pairs and their $z$-scores.}
+\label{tab:pairs}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Pair & Together & Expected & $z$-score \\
+\midrule
+20 \& 41 & 66 & 42.9 & 3.55 \\
+3 \& 19  & 64 & 42.9 & 3.24 \\
+4 \& 22  & 63 & 42.9 & 3.09 \\
+25 \& 32 & 63 & 42.9 & 3.09 \\
+4 \& 12  & 62 & 42.9 & 2.94 \\
+11 \& 28 & 62 & 42.9 & 2.94 \\
+28 \& 35 & 62 & 42.9 & 2.94 \\
+12 \& 17 & 61 & 42.9 & 2.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{fig2_montecarlo.png}
+\caption{Null distribution of the largest pair count under simulated fair lotteries. The observed hottest pair (66) lies below the 95th percentile (70).}
+\label{fig:mc}
+\end{figure*}
+
+\subsection{No triple structure}
+Moving up to triples, the two most frequent, $\{8,25,32\}$ and $\{4,16,39\}$, each show up $14$ times against an expected $4.29$. Across all $11{,}480$ triples the simulated maximum averages $14.4$ with a $95$th percentile of $16$, so $14$ gives a family-wise $p = 0.83$. There is no three-way structure; the biggest triple we see is exactly what a fair draw throws up.
+
+\subsection{Hot pairs do not persist}
+Plotting each pair's first-half count against its second-half count (Fig.~\ref{fig:stab}) shows no real structure, correlation $r = 0.05$. The pairs that run hot in the first half are not the ones that run hot in the second, which is what you expect if the draws are independent.
+
+Single numbers are the sharper test, since that is where the borderline frequency result lives. Correlating each number's first-half count with its second-half count gives $r = 0.20$, a little more than the pairs but not significant ($p = 0.21$ across the $42$ numbers), and the frequency rankings mostly change between the two halves: only $2$ of the top six carry over, and none of the bottom six. Numbers $20$, $14$ and $4$ do sit above expectation in both halves, so the frequency signal is not pure noise, but it is weak and would need more draws to confirm.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.74\linewidth]{fig3_stability.png}
+\caption{Pair counts in the first versus second half of the record. The near-zero correlation shows no persistence.}
+\label{fig:stab}
+\end{figure}
+
+\subsection{Machine learning finds no edge}
+Logistic regression lands at AUC $0.497$ and the gradient-boosted trees at $0.499$, and both match the base-rate log loss ($0.410$). The trained model catches $0.86$ winning numbers per ticket, the same as random play (simulated $0.85$; chance expectation $6\cdot 6/42 = 0.857$) (Table~\ref{tab:ml}, Fig.~\ref{fig:ml}). The most-frequent baseline reaches $0.90$, which looks higher, but bootstrapping over the test draws its edge over random is $0.055$ numbers per ticket with a $95\%$ interval of $[-0.04,\,0.16]$. That interval includes zero, so the gap is not significant; it is in line with the borderline non-uniformity from Section~V-A but far too small to matter in practice, and the stronger models do not even reproduce it.
+
+\begin{table}[t]
+\centering
+\caption{Predictive performance on the held-out test draws. AUC $0.5$ and about $0.85$ matched per ticket both correspond to chance. In the random-play row, the AUC is $0.5$ by construction and the log loss is that of a constant base-rate prediction.}
+\label{tab:ml}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & AUC & Log loss & \shortstack{Matched\\per ticket} \\
+\midrule
+Random play               & 0.500 & 0.410 & 0.850 \\
+Most-frequent heuristic   & \no   & \no   & 0.905 \\
+Logistic regression       & 0.497 & 0.410 & \no   \\
+Gradient-boosted trees    & 0.499 & 0.410 & 0.862 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{fig4_ml.png}
+\caption{Winning numbers captured per six-number ticket. The gradient-boosted model matches random play; the dashed line is simulated random play (0.85).}
+\label{fig:ml}
+\end{figure}
+
+\section{Discussion}
+The main lesson is that the draw design matters. The $\chi^2_{41}$ test that most informal lottery write-ups reach for assumes drawing with replacement, and here it undersells the result: $p = 0.16$ where the design-correct test says $p = 0.048$. Getting that one choice right is the whole difference between ``nothing here'' and ``borderline''.
+
+We do not want to make too much of that borderline, for three reasons. It sits right on $0.05$, and the Monte Carlo error alone is about $0.0015$. It is also one of three family-level tests we ran (uniformity, pairs, triples), and a Bonferroni adjustment across them ($0.048 \times 3 = 0.14$) pushes it back over $0.05$. Most of all, it goes nowhere: there is no significant pair or triple structure, nothing that lasts over time, and no predictive signal. A small variation in how often single numbers come up, even if it is real, is no use to a player, because it is tiny (inside the bound from Section~IV-E) and never turns into a pair, a triple, or a prediction you could bet on.
+
+So the answer has two sides. For a player, the Lebanese Loto looks exactly like a fair game: no number, pair, triple, or model gives you an edge. For an auditor, we cannot sign off on perfect uniformity: the frequencies show a weak, uncertain deviation that should be rechecked as more draws come in.
+
+This is also why the tool works the way it does. Since no way of choosing numbers changes your chance of winning, LOTOSCOPE does not predict anything or push ``hot'' numbers. It states the real odds and sticks to advice that holds no matter what: it leans toward sets that are spread out and include high numbers. Those do not win more often, but because lottery players tend to pile onto low, birthday-range numbers (a general pattern, not something we measured here), a spread set that does win tends to be split fewer ways. So the tool gives advice grounded in the audit rather than the predictions the results rule out.
+
+\section{Limitations and Open Questions}
+We leave out the bonus ball. The data goes back to the official operator through a scraper that logs its corrections, but a stray single-draw error still cannot be ruled out completely. The borderline uniformity result does not hold up once we correct for running several tests, and it needs more draws to settle. Heavier sequence models such as recurrent or transformer networks could be thrown at it, but with no pair, triple, or time signal to learn, the extra model power mostly just overfits.
+
+\section{Reproducibility}
+Three Python scripts (the audit, the machine-learning test, and the figures) run on the cleaned CSV and regenerate every number above; the Monte Carlo runs on a fixed seed with $20{,}000$ simulations behind the reported $p$-values. The exact package versions are pinned in the release.
+
+\section{Conclusion}
+We went through the whole record of $2{,}464$ Lebanese Loto draws (2002--2026). Nothing, not pairs, triples, timing, or a trained model, gives a player an edge we can detect. Once we test uniformity the right way for this draw, the number frequencies come out borderline ($p = 0.048$), where the usual test says they are fine, but that is a single result that does not survive the full set of tests, not proof of a rigged game. We release the code and the data, plus LOTOSCOPE, which applies the finding directly: no predictions, just the real odds and payout-aware advice. The natural next step is to re-run it as more draws accumulate.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{bh} Y.~Benjamini and Y.~Hochberg, ``Controlling the false discovery rate,'' \emph{J. R. Stat. Soc. B}, vol.~57, no.~1, pp.~289--300, 1995.
+\bibitem{holm} S.~Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Stat.}, vol.~6, no.~2, pp.~65--70, 1979.
+\bibitem{mc} N.~Metropolis and S.~Ulam, ``The Monte Carlo method,'' \emph{J. Amer. Stat. Assoc.}, vol.~44, no.~247, pp.~335--341, 1949.
+\bibitem{tk} A.~Tversky and D.~Kahneman, ``Belief in the law of small numbers,'' \emph{Psychol. Bull.}, vol.~76, no.~2, pp.~105--110, 1971.
+\bibitem{friedman} J.~H. Friedman, ``Greedy function approximation: a gradient boosting machine,'' \emph{Ann. Stat.}, vol.~29, no.~5, pp.~1189--1232, 2001.
+\bibitem{sklearn} F.~Pedregosa \emph{et al.}, ``Scikit-learn: machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol.~12, pp.~2825--2830, 2011.
+\bibitem{lldj} La Libanaise des Jeux, ``Loto -- latest results,'' \texttt{https://www.lldj.com/en/LatestResults/Loto}, accessed Dec.\ 2026.
+\bibitem{scraper} H.~El Saadi, ``Loto Libanais: every draw since 2002, updated automatically,'' GitHub, MIT License. \texttt{https://github.com/husseinelsaadii/scrap-loto-libanais-data}
+\end{thebibliography}
+
+\end{document}
